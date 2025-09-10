@@ -1,0 +1,215 @@
+package java_assignment;
+
+import java.util.*;
+
+public class TaskAppMain {
+    static class User {
+        private int id;
+        private String name;
+        private String role;
+        private String email;
+
+        public User(int id, String name, String role, String email) {
+            this.id = id;
+            this.name = name;
+            this.role = role;
+            this.email = email;
+        }
+        public int getId() { return id; }
+        public String getName() { return name; }
+        public String getRole() { return role; }
+        public String getEmail() { return email; }
+
+        public void setName(String name) { this.name = name; }
+        public void setRole(String role) { this.role = role; }
+        public void setEmail(String email) { this.email = email; }
+        public void showDetails() {
+            System.out.println("User: " + name + " | Role: " + role + " | Email: " + email);
+        }
+
+        public void updateEmail(String newEmail) {
+            this.email = newEmail;
+        }
+
+        public void updateRole(String newRole) {
+            this.role = newRole;
+        }
+
+        public boolean isManager() {
+            return role.equalsIgnoreCase("Manager");
+        }
+    }
+    static class Manager extends User {
+        private String department;
+
+        public Manager(int id, String name, String role, String email, String department) {
+            super(id, name, role, email);
+            this.department = department;
+        }
+        @Override
+        public void showDetails() {
+            System.out.println("Manager: " + getName() + " | Dept: " + department + " | Email: " + getEmail());
+        }
+        public void assignTask(Task task, User user) {
+            task.setAssignedUser(user);
+            System.out.println("Task '" + task.getTitle() + "' assigned to " + user.getName());
+        }
+
+        public void assignTask(Task task, User user, String deadline) {
+            task.setAssignedUser(user);
+            task.setDeadline(deadline);
+            System.out.println("Task '" + task.getTitle() + "' assigned to " + user.getName() + " with deadline " + deadline);
+        }
+
+        public String getDepartment() { return department; }
+        public void setDepartment(String dept) { this.department = dept; }
+    }
+    static class Task {
+        private int id;
+        private String title;
+        private String description;
+        private String status;
+        private User assignedUser;
+        private String deadline;
+
+        public Task(int id, String title, String description) {
+            this.id = id;
+            this.title = title;
+            this.description = description;
+            this.status = "TODO";
+            this.deadline = "Not Set";
+        }
+        public int getId() { return id; }
+        public String getTitle() { return title; }
+        public String getDescription() { return description; }
+        public String getStatus() { return status; }
+        public User getAssignedUser() { return assignedUser; }
+        public String getDeadline() { return deadline; }
+
+        public void setAssignedUser(User user) { this.assignedUser = user; }
+        public void setDeadline(String deadline) { this.deadline = deadline; }
+        public void updateStatus(String status) { this.status = status; }
+        public void showTaskDetails() {
+            System.out.println("Task: " + title + " | Status: " + status +
+                    " | Assigned to: " + (assignedUser != null ? assignedUser.getName() : "Unassigned") +
+                    " | Deadline: " + deadline);
+        }
+
+        public void reassignTask(User newUser) {
+            this.assignedUser = newUser;
+        }
+
+        public boolean isCompleted() {
+            return "DONE".equalsIgnoreCase(status);
+        }
+
+        public boolean isOverdue() {
+            return "Not Set".equals(deadline) ? false : false; // placeholder
+        }
+    }
+    static class Project {
+        private String projectName;
+        private String deadline;
+        private List<Task> tasks;
+        private List<User> teamMembers;
+
+        public Project(String projectName, String deadline) {
+            this.projectName = projectName;
+            this.deadline = deadline;
+            this.tasks = new ArrayList<>();
+            this.teamMembers = new ArrayList<>();
+        }
+        public void addTask(Task task) { tasks.add(task); }
+        public void addTeamMember(User user) { teamMembers.add(user); }
+        public void listTasks() {
+            System.out.println("Project: " + projectName + " | Deadline: " + deadline);
+            for (Task task : tasks) {
+                task.showTaskDetails();
+            }
+        }
+
+        public void removeTask(int taskId) {
+            tasks.removeIf(t -> t.getId() == taskId);
+        }
+
+        public List<Task> getTasks() { return tasks; }
+        public List<User> getTeamMembers() { return teamMembers; }
+
+        public String getProjectName() { return projectName; }
+        public String getDeadline() { return deadline; }
+    }
+    static class TaskManager {
+        private List<User> users;
+        private List<Project> projects;
+
+        public TaskManager() {
+            this.users = new ArrayList<>();
+            this.projects = new ArrayList<>();
+        }
+        public void addUser(User user) { users.add(user); }
+        public void addProject(Project project) { projects.add(project); }
+
+        public void showCompletedTasksByUser(User user) {
+            for (Project project : projects) {
+                for (Task task : project.getTasks()) {
+                    if (task.getAssignedUser() != null &&
+                        task.getAssignedUser().getId() == user.getId() &&
+                        task.isCompleted()) {
+                        task.showTaskDetails();
+                    }
+                }
+            }
+        }
+
+        public void listAllUsers() {
+            for (User user : users) {
+                user.showDetails();
+            }
+        }
+
+        public void listAllProjects() {
+            for (Project p : projects) {
+                System.out.println("Project: " + p.getProjectName() + " | Deadline: " + p.getDeadline());
+            }
+        }
+    }
+    public static void main(String[] args) {
+        TaskManager taskManager = new TaskManager();
+        User emp1 = new User(1, "Sanmugam", "Developer", "sanmugam@example.com");
+        User emp2 = new User(2, "Mani", "Tester", "mani@example.com");
+        Manager mgr1 = new Manager(3, "Ram", "Manager", "ram@example.com", "IT Department");
+
+        taskManager.addUser(emp1);
+        taskManager.addUser(emp2);
+        taskManager.addUser(mgr1);
+        User polyRef = new Manager(4, "Josephvijay", "Manager", "joseph@example.com", "HR");
+        taskManager.addUser(polyRef);
+        Project project1 = new Project("Website Revamp", "2025-12-31");
+        project1.addTeamMember(emp1);
+        project1.addTeamMember(emp2);
+        project1.addTeamMember(mgr1);
+        taskManager.addProject(project1);
+        Task task1 = new Task(101, "Design Homepage", "Create homepage layout");
+        Task task2 = new Task(102, "Backend API", "Develop login API");
+        Task task3 = new Task(103, "Testing", "Functional testing of modules");
+
+        mgr1.assignTask(task1, emp1);
+        mgr1.assignTask(task2, emp2, "2025-09-15");
+        mgr1.assignTask(task3, emp2);
+
+        project1.addTask(task1);
+        project1.addTask(task2);
+        project1.addTask(task3);
+        task1.updateStatus("IN PROGRESS");
+        task2.updateStatus("DONE");
+        task3.updateStatus("DONE");
+        System.out.println("\n--- All Users ---");
+        taskManager.listAllUsers();
+
+        System.out.println("\n--- Project Report ---");
+        project1.listTasks();
+
+        System.out.println("\n--- Completed Tasks by " + emp2.getName() + " ---");
+        taskManager.showCompletedTasksByUser(emp2);
+    }
+} 
